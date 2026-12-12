@@ -24,7 +24,7 @@ class Logic(QMainWindow, Ui_MainWindow):
 
     def create_account(self) -> None:
         name = self.input_name.text().strip()
-        account_type = self.combo_account_type.currentText()
+        account_type = self.combo_type.currentText()
 
         if not name:
             self.label_status.setText("Status: Please enter a name.")
