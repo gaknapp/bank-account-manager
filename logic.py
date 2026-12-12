@@ -13,6 +13,7 @@ class Logic(QMainWindow, Ui_MainWindow):
 
         self.button_create.clicked.connect(self.create_account)
         self.button_deposit.clicked.connect(self.deposit)
+        self.button_withdraw.clicked.connect(self.withdraw)
 
         self.update_display()
 
@@ -65,7 +66,29 @@ class Logic(QMainWindow, Ui_MainWindow):
             self.label_status.setText("Status: Deposit failed.")
 
     def withdraw(self) -> None:
-        pass
+        if self.account is None:
+            self.label_status.setText("Status: Create or load an account first.")
+            return
+
+        try:
+            amount = float(self.input_amount.text().strip())
+
+            if not math.isfinite(amount) or amount <= 0:
+                raise ValueError
+
+        except ValueError:
+            self.label_status.setText("Status: Enter a valid positive amount.")
+            return
+
+        if self.account.withdraw(amount):
+            self.transactions.append(("Withdrawal", amount, self.account.get_balance()))
+
+            self.update_display()
+            self.input_amount.clear()
+
+            self.label_status.setText(f"Status: Successfully withdrew ${amount:,.2f}.")
+        else:
+            self.label_status.setText("Status: Insufficient available funds.")
 
     def update_display(self) -> None:
         if self.account is None:
