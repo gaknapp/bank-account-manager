@@ -40,9 +40,16 @@ class SavingAccount(Account):
     MINIMUM = 100
     RATE = 0.02
 
-    def __init__(self, name) -> None:
-        super().__init__(name, self.MINIMUM)
-        self.__deposit_count = 0
+    def __init__(self, name: str, balance: float = MINIMUM, deposit_count: int = 0) -> None:
+        super().__init__(name, balance)
+
+        if deposit_count < 0:
+            raise ValueError("Deposit count cannot be negative")
+
+        self.__deposit_count = deposit_count
+
+    def get_deposit_count(self) -> int:
+        return self.__deposit_count
 
     def apply_interest(self) -> None:
         self.set_balance(self.get_balance() * (1 + self.RATE))
