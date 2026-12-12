@@ -2,7 +2,7 @@ from PyQt6.QtWidgets import QMainWindow, QFileDialog
 from gui import Ui_MainWindow
 from accounts import Account, SavingAccount 
 import math
-from storage import save_account
+from storage import save_account, load_account
 
 class Logic(QMainWindow, Ui_MainWindow):
     def __init__(self) -> None:
@@ -16,6 +16,7 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.button_deposit.clicked.connect(self.deposit)
         self.button_withdraw.clicked.connect(self.withdraw)
         self.button_save.clicked.connect(self.save_account)
+        self.button_load.clicked.connect(self.load_account)
 
         self.update_display()
 
@@ -137,4 +138,35 @@ class Logic(QMainWindow, Ui_MainWindow):
             self.label_status.setText("Status: Unable to save account.")
 
     def load_account(self) -> None:
-        pass
+        file_path, _ = QFileDialog.getOpenFileName(
+            self,
+            "Load Account",
+            "",
+            "CSV Files (*.csv)"
+        )
+
+        if not file_path:
+            return
+
+        try:
+            self.account = load_account(file_path)
+
+            self.transactions.clear()
+            self.table_transactions.setRowCount(0)
+
+            self.input_name.setText(self.account.get_name())
+
+            if isinstance(self.account, SavingAccount):
+                self.combo_type.setCurrentText("Savings")
+            else:
+                self.combo_type.setCurrentText("Standard")
+
+            self.update_display()
+
+            self.label_status.setText("Status: Account loaded successfully.")
+
+        except OSError:
+            self.label_status.setText("Status: Unable to open account file.")
+
+        except (ValueError, KeyError, TypeError):
+            self.label_status.setText("Status: Invalid account file.")
