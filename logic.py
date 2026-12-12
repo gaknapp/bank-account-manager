@@ -1,6 +1,10 @@
-class Logic:
+from PyQt6.QtCore import QMainWindow
+from gui import Ui_MainWindow
+
+class Logic(QMainWindow, Ui_MainWindow):
     def __init__(self) -> None:
-        pass
+        super().__init__()
+        self.setupUi(self)
 
     def create_account(self) -> None:
         pass
