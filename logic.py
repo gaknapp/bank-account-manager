@@ -3,6 +3,7 @@ from gui import Ui_MainWindow
 from accounts import Account, SavingAccount 
 import math
 from storage import save_account, load_account, export_transactions
+import csv
 
 class Logic(QMainWindow, Ui_MainWindow):
     def __init__(self) -> None:
@@ -186,7 +187,7 @@ class Logic(QMainWindow, Ui_MainWindow):
         except OSError:
             self.label_status.setText("Status: Unable to open account file.")
 
-        except (ValueError, KeyError, TypeError):
+        except (ValueError, KeyError, TypeError, csv.Error):
             self.label_status.setText("Status: Invalid account file.")
 
     def export_history(self) -> None:

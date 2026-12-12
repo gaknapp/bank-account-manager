@@ -1,4 +1,5 @@
 import csv
+import math
 from accounts import Account, SavingAccount
 
 def save_account(account: Account, file_path: str) -> None:
@@ -9,7 +10,7 @@ def save_account(account: Account, file_path: str) -> None:
         account_type = "Saving"
         deposit_count = account.get_deposit_count()
 
-    with open(file_path, "w", newline="") as file:
+    with open(file_path, "w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
 
         writer.writerow(["Name", "Type", "Balance", "DepositCount"])
@@ -22,29 +23,54 @@ def save_account(account: Account, file_path: str) -> None:
         ])
 
 def load_account(file_path: str) -> Account:
-    with open(file_path, "r", newline="") as file:
-        reader = csv.reader(file)
+    with open(file_path, "w", newline="", encoding="utf-8") as file:
+        reader = csv.DictReader(file, strict=True)
+
+        if reader.fieldnames != ["Name", "Type", "Balance", "Deposit Count"]:
+            raise ValueError("Invalid CSV headers.")
+
         account_data = next(reader, None)
 
         if account_data is None:
             raise ValueError("The account file is empty.")
 
-        name = account_data["Name"]
+        if None in account_data or None in account_data.values():
+            raise ValueError("Invalid account data.")
+
+        if next(reader, None) is not None:
+            raise ValueError("Multiple accounts found.")
+
+        name = account_data["Name"].strip()
         account_type = account_data["Type"]
         balance = float(account_data["Balance"])
         deposit_count = int(account_data["Deposit Count"])
 
+        if not name:
+            raise ValueError("Account name cannot be empty.")
+
+        if not math.isfinite(balance) or balance < 0:
+            raise ValueError("Invalid account balance.")
+
+        if deposit_count < 0:
+            raise ValueError("Invalid deposit count.")
+
         if account_type == "Standard":
+            if deposit_count != 0:
+                raise ValueError("Invalid standard account deposit count.")
+
             return Account(name, balance)
 
         elif account_type == "Savings":
+            if balance < SavingAccount.MINIMUM:
+                raise ValueError("Invalid savings account balance.")
+
             return SavingAccount(name, balance, deposit_count)
 
         else:
             raise ValueError("Invalid account type.")
 
 def export_transactions(transactions: list[tuple[str, float, float]], file_path: str) -> None:
-    with open(file_path, "w", newline="") as file:
+    with open(file_path, "w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
 
         writer.writerow(["Transaction", "Amount", "Balance"])
