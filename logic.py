@@ -1,6 +1,7 @@
 from PyQt6.QtCore import QMainWindow
 from gui import Ui_MainWindow
 from accounts import Account, SavingAccount 
+import math
 
 class Logic(QMainWindow, Ui_MainWindow):
     def __init__(self) -> None:
@@ -10,9 +11,10 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.account: Account | None = None
         self.transactions: list[tuple[str, float, float]] = []
 
-        self.update_display()
-
         self.button_create.clicked.connect(self.create_account)
+        self.button_deposit.clicked.connect(self.deposit)
+
+        self.update_display()
 
     def create_account(self) -> None:
         name = self.input_name.text().strip()
@@ -38,7 +40,29 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.label_status.setText(f"Status: Account created for {name}.")
 
     def deposit(self) -> None:
-        pass
+        if self.account is None:
+            self.label_status.setText("Status: Create or load an account first.")
+            return
+
+        try:
+            amount = float(self.input_amount.text().strip())
+
+            if not math.isfinite(amount) or amount <= 0:
+                raise ValueError
+
+        except ValueError:
+            self.label_status.setText("Status: Enter a valid positive amount.")
+            return
+
+        if self.account.deposit(amount):
+            self.transactions.append(("Deposit", amount, self.account.get_balance()))
+
+            self.update_display()
+            self.input_amount.clear()
+
+            self.label_status.setText(f"Status: Successfully deposited ${amount:,.2f}.")
+        else:
+            self.label_status.setText("Status: Deposit failed.")
 
     def withdraw(self) -> None:
         pass
