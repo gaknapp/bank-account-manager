@@ -10,6 +10,8 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.account: Account | None = None
         self.transactions: list[tuple[str, float, float]] = []
 
+        self.update_display()
+
         self.button_create.clicked.connect(self.create_account)
 
     def create_account(self) -> None:
@@ -31,6 +33,8 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.transactions.clear()
         self.table_transactions.setRowCount(0)
 
+        self.update_display()
+
         self.label_status.setText(f"Status: Account created for {name}.")
 
     def deposit(self) -> None:
@@ -40,7 +44,22 @@ class Logic(QMainWindow, Ui_MainWindow):
         pass
 
     def update_display(self) -> None:
-        pass
+        if self.account is None:
+            self.label_holder_balance.setText("N/A")
+            self.label_type_value.setText("N/A")
+            self.label_balance_value.setText("N/A")
+            return
+
+        self.label_holder_value.setText(self.account.get_name())
+
+        if isinstance(self.account, SavingAccount):
+            self.label_type_value.setText("Savings")
+        else:
+            self.label_type_value.setText("Standard")
+
+        self.label_balance_value.setText(
+            f"${self.account.get_balance():.2f}"
+        )
 
     def save_account(self) -> None:
         pass
