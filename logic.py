@@ -44,19 +44,31 @@ class Logic(QMainWindow, Ui_MainWindow):
 
         self.label_status.setText(f"Status: Account created for {name}.")
 
-    def deposit(self) -> None:
-        if self.account is None:
-            self.label_status.setText("Status: Create or load an account first.")
-            return
-
+    def validate_amount(self) -> float | None:
         try:
             amount = float(self.input_amount.text().strip())
 
             if not math.isfinite(amount) or amount <= 0:
                 raise ValueError
 
+            if amount != round(amount, 2):
+                self.label_status.setText("Status: Amount cannot exceed two decimal places.")
+                return None
+
+            return amount
+
         except ValueError:
             self.label_status.setText("Status: Enter a valid positive amount.")
+            return None
+
+    def deposit(self) -> None:
+        if self.account is None:
+            self.label_status.setText("Status: Create or load an account first.")
+            return
+
+        amount = self.validate_amount()
+
+        if amount is None:
             return
 
         if self.account.deposit(amount):
@@ -75,14 +87,9 @@ class Logic(QMainWindow, Ui_MainWindow):
             self.label_status.setText("Status: Create or load an account first.")
             return
 
-        try:
-            amount = float(self.input_amount.text().strip())
+        amount = self.validate_amount()
 
-            if not math.isfinite(amount) or amount <= 0:
-                raise ValueError
-
-        except ValueError:
-            self.label_status.setText("Status: Enter a valid positive amount.")
+        if amount is None:
             return
 
         if self.account.withdraw(amount):
