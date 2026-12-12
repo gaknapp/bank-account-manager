@@ -1,7 +1,8 @@
-from PyQt6.QtCore import QMainWindow
+from PyQt6.QtWidgets import QMainWindow, QFileDialog
 from gui import Ui_MainWindow
 from accounts import Account, SavingAccount 
 import math
+from storage import save_account
 
 class Logic(QMainWindow, Ui_MainWindow):
     def __init__(self) -> None:
@@ -14,6 +15,7 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.button_create.clicked.connect(self.create_account)
         self.button_deposit.clicked.connect(self.deposit)
         self.button_withdraw.clicked.connect(self.withdraw)
+        self.button_save.clicked.connect(self.save_account)
 
         self.update_display()
 
@@ -109,7 +111,30 @@ class Logic(QMainWindow, Ui_MainWindow):
         )
 
     def save_account(self) -> None:
-        pass
+        if self.account is None:
+            self.label_status.setText("Status: No account to save.")
+            return 
+
+        file_path, _ = QFileDialog.getSaveFileName(
+            self, 
+            "Save Account", 
+            "account.csv", 
+            "CSV Files (*.csv)"
+        )
+
+        if not file_path:
+            return
+
+        if not file_path.lower().endswith(".csv"):
+            file_path += ".csv"
+
+        try:
+            save_account(self.account, file_path)
+
+            self.label_status.setText("Status: Account saved successfully.")
+
+        except OSError:
+            self.label_status.setText("Status: Unable to save account.")
 
     def load_account(self) -> None:
         pass
