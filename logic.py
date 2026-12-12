@@ -1,8 +1,8 @@
-from PyQt6.QtWidgets import QMainWindow, QFileDialog
+from PyQt6.QtWidgets import QMainWindow, QFileDialog, QTableWidgetItem
 from gui import Ui_MainWindow
 from accounts import Account, SavingAccount 
 import math
-from storage import save_account, load_account
+from storage import save_account, load_account, export_transactions
 
 class Logic(QMainWindow, Ui_MainWindow):
     def __init__(self) -> None:
@@ -17,6 +17,7 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.button_withdraw.clicked.connect(self.withdraw)
         self.button_save.clicked.connect(self.save_account)
         self.button_load.clicked.connect(self.load_account)
+        self.button_export.clicked.connect(self.export_history)
 
         self.update_display()
 
@@ -62,6 +63,7 @@ class Logic(QMainWindow, Ui_MainWindow):
             self.transactions.append(("Deposit", amount, self.account.get_balance()))
 
             self.update_display()
+            self.update_transactions()
             self.input_amount.clear()
 
             self.label_status.setText(f"Status: Successfully deposited ${amount:,.2f}.")
@@ -87,6 +89,7 @@ class Logic(QMainWindow, Ui_MainWindow):
             self.transactions.append(("Withdrawal", amount, self.account.get_balance()))
 
             self.update_display()
+            self.update_transactions()
             self.input_amount.clear()
 
             self.label_status.setText(f"Status: Successfully withdrew ${amount:,.2f}.")
@@ -110,6 +113,14 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.label_balance_value.setText(
             f"${self.account.get_balance():.2f}"
         )
+
+    def update_transactions(self) -> None:
+            self.table_transactions.setRowCount(len(self.transactions))
+    
+            for row, (transaction, amount, balance) in enumerate(self.transactions):
+                self.table_transactions.setItem(row, 0, QTableWidgetItem(transaction))
+                self.table_transactions.setItem(row, 1, QTableWidgetItem(f"${amount:,.2f}"))
+                self.table_transactions.setItem(row, 2, QTableWidgetItem(f"${balance:,.2f}"))
 
     def save_account(self) -> None:
         if self.account is None:
@@ -170,3 +181,29 @@ class Logic(QMainWindow, Ui_MainWindow):
 
         except (ValueError, KeyError, TypeError):
             self.label_status.setText("Status: Invalid account file.")
+
+    def export_history(self) -> None:
+        if not self.transactions:
+            self.label_status.setText("Status: No transactions to export.")
+            return
+
+        file_path, _ = QFileDialog.getSaveFileName(
+            self,
+            "Export Transactions",
+            "transactions.csv",
+            "CSV Files (*.csv)"
+        )
+
+        if not file_path:
+            return
+
+        if not file_path.lower().endswith(".csv"):
+            file_path += ".csv"
+
+        try:
+            export_transactions(self.transactions, file_path)
+
+            self.label_status.setText("Status: Transactions exported successfully.")
+
+        except OSError:
+            self.label_status.setText("Status: Unable to export transactions.")
