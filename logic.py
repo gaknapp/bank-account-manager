@@ -106,9 +106,9 @@ class Logic(QMainWindow, Ui_MainWindow):
 
     def update_display(self) -> None:
         if self.account is None:
-            self.label_holder_balance.setText("N/A")
+            self.label_holder_value.setText("N/A")
             self.label_type_value.setText("N/A")
-            self.label_balance_value.setText("N/A")
+            self.label_balance_value.setText("$0.00")
             return
 
         self.label_holder_value.setText(self.account.get_name())
@@ -118,9 +118,7 @@ class Logic(QMainWindow, Ui_MainWindow):
         else:
             self.label_type_value.setText("Standard")
 
-        self.label_balance_value.setText(
-            f"${self.account.get_balance():.2f}"
-        )
+        self.label_balance_value.setText(f"${self.account.get_balance():,.2f}")
 
     def update_transactions(self) -> None:
             self.table_transactions.setRowCount(len(self.transactions))
