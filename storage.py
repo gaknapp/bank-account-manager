@@ -43,5 +43,15 @@ def load_account(file_path: str) -> Account:
         else:
             raise ValueError("Invalid account type.")
 
-def export_transactions() -> None:
-    pass
+def export_transactions(transactions: list[tuple[str, float, float]], file_path: str) -> None:
+    with open(file_path, "w", newline="") as file:
+        writer = csv.writer(file)
+
+        writer.writerow(["Transaction", "Amount", "Balance"])
+
+        for transaction, amount, balance in transactions:
+            writer.writerow([
+                transaction, 
+                f"{amount:.2f}",
+                f"{balance:.2f}"
+            ])
