@@ -22,7 +22,26 @@ def save_account(account: Account, file_path: str) -> None:
         ])
 
 def load_account(file_path: str) -> Account:
-    pass
+    with open(file_path, "r", newline="") as file:
+        reader = csv.reader(file)
+        account_data = next(reader, None)
+
+        if account_data is None:
+            raise ValueError("The account file is empty.")
+
+        name = account_data["Name"]
+        account_type = account_data["Type"]
+        balance = float(account_data["Balance"])
+        deposit_count = int(account_data["Deposit Count"])
+
+        if account_type == "Standard":
+            return Account(name, balance)
+
+        elif account_type == "Savings":
+            return SavingAccount(name, balance, deposit_count)
+
+        else:
+            raise ValueError("Invalid account type.")
 
 def export_transactions() -> None:
     pass
